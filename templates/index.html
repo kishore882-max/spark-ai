@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent K</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='spark_logo.ico') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='spark_logo.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div id="app-layout" class="app-layout">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="Chat history">
+      <div class="sidebar-top">
+        <button id="sidebar-new-chat-btn" class="sidebar-new-chat-btn sheen-pill-btn" type="button" data-route="/">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="sheen-label-text">New Chat</span>
+        </button>
+      </div>
+      <div class="sidebar-section-label">Recent Chats</div>
+      <div id="chat-list" class="chat-list" role="list"></div>
+    </aside>
+
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="top-left">
+          <button
+            id="sidebar-toggle-btn"
+            class="sidebar-toggle-btn sheen-pill-btn sheen-icon-btn"
+            type="button"
+            title="Toggle chat history"
+            aria-label="Toggle chat history"
+            aria-expanded="true"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="brand">
+            <img src="{{ url_for('static', filename='spark_logo.png') }}" alt="Agent K" class="brand-logo" />
+            <div>
+              <h1>Agent K</h1>
+              <p class="subtitle">தமிழ் &amp; English Autonomous Agent</p>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <a
+            id="live-nav-btn"
+            href="#live-console"
+            class="live-nav-btn sheen-pill-btn"
+            data-nav="same-tab"
+            title="View active Live Console in this tab"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span class="sheen-label-text">Live View</span>
+          </a>
+          <button id="new-chat-btn" class="new-chat-btn sheen-pill-btn" type="button" data-route="/" title="Start a new conversation">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="sheen-label-text">New Chat</span>
+          </button>
+        </div>
+      </header>
+
+    <main id="chat-messages" class="chat-messages" aria-live="polite">
+      <section id="welcome-screen" class="welcome-screen particle-welcome">
+        <div id="particle-title-root" class="particle-title-shell" data-text="What will you create today?">
+          <div class="particle-glow-mask" aria-hidden="true">
+            <div class="particle-blob particle-blob-1"></div>
+            <div class="particle-blob particle-blob-2"></div>
+            <div class="particle-blob particle-blob-3"></div>
+          </div>
+          <canvas id="particle-title-canvas" aria-hidden="true" class="particle-title-canvas"></canvas>
+          <h2 id="particle-title-heading" class="particle-sr-only">What will you create today?</h2>
+        </div>
+      </section>
+    </main>
+
+    <footer class="composer-wrap">
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      <div id="voice-status" class="voice-status" role="status" aria-live="polite" hidden></div>
+      <div id="attachment-preview" class="attachment-preview" hidden></div>
+      <form id="chat-form" class="composer" autocomplete="off">
+        <input id="photo-input" type="file" accept="image/*" hidden />
+        <input id="video-input" type="file" accept="video/*" hidden />
+        <input id="file-input" type="file" accept=".pdf,.txt,.py,.c,.js,.html,.css,.csv" hidden />
+        <input id="avatar-input" type="file" accept="image/*" hidden />
+
+        <textarea
+          id="user-input"
+          rows="1"
+          placeholder="Ask me anything..."
+          aria-label="Message Agent K"
+        ></textarea>
+
+        <div class="composer-toolbar">
+          <div class="composer-tools-left">
+            <div id="attach-wrap" class="attach-wrap">
+              <button
+                id="attach-btn"
+                type="button"
+                class="attach-btn sheen-pill-btn sheen-icon-btn"
+                title="Add photo, video, file, or avatar"
+                aria-label="Add attachment"
+                aria-expanded="false"
+                aria-haspopup="menu"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+
+              <div id="attach-menu" class="attach-menu" role="menu" hidden>
+                <button type="button" class="attach-menu-item" data-action="photo" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="m21 15-5-5L5 21"></path>
+                  </svg>
+                  <span>Upload Photo</span>
+                </button>
+                <button type="button" class="attach-menu-item" data-action="video" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 8-6 4 6 4V8Z"></path>
+                    <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                  </svg>
+                  <span>Upload Video</span>
+                </button>
+                <button type="button" class="attach-menu-item" data-action="file" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+                    <path d="M14 2v6h6"></path>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                  </svg>
+                  <span>Upload File / Document</span>
+                </button>
+                <button type="button" class="attach-menu-item" data-action="avatar" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M20 21a8 8 0 1 0-16 0"></path>
+                  </svg>
+                  <span>Change Avatar Picture</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="web-search-btn"
+              type="button"
+              class="web-search-btn sheen-pill-btn auto"
+              title="Live Web Search: Auto (uses search for current events). Click to toggle."
+              aria-label="Live Web Search mode: Auto"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span class="sheen-label-text">Web: Auto</span>
+            </button>
+
+            <select
+              id="voice-mode-select"
+              class="voice-lang-btn glow-pill-btn voice-mode-select"
+              title="Voice transcription language mode"
+              aria-label="Voice transcription language mode"
+            >
+              <option value="auto" selected>Auto</option>
+              <option value="tamil">தமிழ்</option>
+              <option value="english">English</option>
+              <option value="tanglish">Tanglish</option>
+            </select>
+          </div>
+
+          <div class="composer-tools-right">
+            <button
+              id="mic-btn"
+              type="button"
+              class="mic-btn sheen-pill-btn sheen-icon-btn"
+              title="Voice input"
+              aria-label="Start voice input"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+                <path d="M5 10a7 7 0 0 0 14 0"></path>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+              </svg>
+            </button>
+            <button id="send-btn" type="submit" class="send-btn sheen-pill-btn" aria-label="Send message" title="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span class="sheen-label-text">Send</span>
+            </button>
+          </div>
+        </div>
+      </form>
+      <p class="hint">Enter to send · Shift + Enter for new line</p>
+    </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

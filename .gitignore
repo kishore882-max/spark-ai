@@ -1,0 +1,14 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+spark_history.db
+spark_history.db-journal
+spark_server.log
+.spark_app_profile/
+*.zip
+.env 
+*.log
+__pycache__/
+node_modules/
